@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,7 +30,6 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -54,7 +52,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -132,13 +129,23 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun MainApp() {
         val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentDestination = navBackStackEntry?.destination?.route
 
+        val title = when (currentDestination) {
+            "tag_settings" -> "Tag Settings"
+            "bridge_settings" -> "Bridge Settings"
+            else -> "HueNFC"
+        }
+
         Scaffold(
+            topBar = {
+                TopAppBar(title = { Text(title) })
+            },
             bottomBar = {
                 NavigationBar {
                     NavigationBarItem(
@@ -199,236 +206,212 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun HomeScreen() {
-        Scaffold(
-            topBar = {
-                TopAppBar(title = { Text("HueNFC") })
-            }
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = tagIdLabel,
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        fontSize = 24.sp
-                    )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = tagIdLabel,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    fontSize = 24.sp
                 )
-                
-                Spacer(modifier = Modifier.height(24.dp))
+            )
+            
+            Spacer(modifier = Modifier.height(24.dp))
 
-                if (currentTagId.isNotBlank()) {
-                    if (lastActionResult.isNotBlank()) {
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
+            if (currentTagId.isNotBlank()) {
+                if (lastActionResult.isNotBlank()) {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(24.dp).fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
                         ) {
-                            Row(
-                                modifier = Modifier.padding(24.dp).fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = lastActionResult,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    fontWeight = FontWeight.Medium,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    } else {
-                        Text(
-                            text = if (isTagFormatted) "Tag recognized." else "Tag not formatted.",
-                            color = if (isTagFormatted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center
-                        )
-                        if (!isTagFormatted) {
-                            Text("Go to Tags tab to format it.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else if (currentDeviceId.isBlank()) {
-                            Text("No device assigned. Go to Tags tab to map it.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                text = lastActionResult,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
                 } else {
-                    Text("Scan an NFC tag to trigger or configure", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    Text(
+                        text = if (isTagFormatted) "Tag recognized." else "Tag not formatted.",
+                        color = if (isTagFormatted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center
+                    )
+                    if (!isTagFormatted) {
+                        Text("Go to Tags tab to format it.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else if (currentDeviceId.isBlank()) {
+                        Text("No device assigned. Go to Tags tab to map it.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
+            } else {
+                Text("Scan an NFC tag to trigger or configure", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun TagSettingsScreen() {
-        Scaffold(
-            topBar = {
-                TopAppBar(title = { Text("Tag Settings") })
-            }
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Formatting
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (isWriteMode) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+                )
             ) {
-                // Formatting
-                Card(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isWriteMode) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Format Tag", fontWeight = FontWeight.Bold)
-                        Text("Prepare a tag for use with this app.", style = MaterialTheme.typography.bodySmall)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(
-                            onClick = { isWriteMode = !isWriteMode },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isWriteMode) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(if (isWriteMode) "Cancel Formatting" else "Start Formatting")
-                        }
-                        if (isWriteMode) {
-                            Text("Hold tag against phone...", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
-                        }
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Format Tag", fontWeight = FontWeight.Bold)
+                    Text("Prepare a tag for use with this app.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = { isWriteMode = !isWriteMode },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isWriteMode) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (isWriteMode) "Cancel Formatting" else "Start Formatting")
+                    }
+                    if (isWriteMode) {
+                        Text("Hold tag against phone...", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
                     }
                 }
+            }
 
-                // Current mapping UI
-                if (currentTagId.isNotBlank()) {
-                    Text("Selected Tag: $currentTagId", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (isTagFormatted) {
+            // Current mapping UI
+            if (currentTagId.isNotBlank()) {
+                Text("Selected Tag: $currentTagId", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (isTagFormatted) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Assign Device", fontWeight = FontWeight.Bold)
+                    OutlinedTextField(
+                        value = currentDeviceId,
+                        onValueChange = { 
+                            currentDeviceId = it
+                            saveTagMapping(currentTagId, it, "Manual ID: $it")
+                        },
+                        label = { Text("Device ID") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    
+                    if (availableDevices.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text("Assign Device", fontWeight = FontWeight.Bold)
-                        OutlinedTextField(
-                            value = currentDeviceId,
-                            onValueChange = { 
-                                currentDeviceId = it
-                                saveTagMapping(currentTagId, it, "Manual ID: $it")
-                            },
-                            label = { Text("Device ID") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        
-                        if (availableDevices.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text("Quick Select:", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            availableDevices.take(3).forEach { (id, name) ->
-                                TextButton(onClick = {
-                                    currentDeviceId = id
-                                    currentDeviceName = name
-                                    saveTagMapping(currentTagId, id, name)
-                                }) {
-                                    Text("$name (ID: $id)")
-                                }
+                        Text("Quick Select:", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        availableDevices.take(3).forEach { (id, name) ->
+                            TextButton(onClick = {
+                                currentDeviceId = id
+                                currentDeviceName = name
+                                saveTagMapping(currentTagId, id, name)
+                            }) {
+                                Text("$name (ID: $id)")
                             }
                         }
-                    } else {
-                        Text("This tag must be formatted first.", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+                    }
+                } else {
+                    Text("This tag must be formatted first.", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+                }
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Saved Mappings
+            Text("Saved Mappings", fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+            Spacer(modifier = Modifier.height(8.dp))
+            if (savedMappings.isEmpty()) {
+                Text("No mappings saved.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            }
+            savedMappings.forEach { (tagId, deviceId, deviceName) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(deviceName, fontWeight = FontWeight.Bold)
+                        Text("Tag: $tagId | ID: $deviceId", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = { deleteTagMapping(tagId) }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
                     }
                 }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                // Saved Mappings
-                Text("Saved Mappings", fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
-                Spacer(modifier = Modifier.height(8.dp))
-                if (savedMappings.isEmpty()) {
-                    Text("No mappings saved.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                }
-                savedMappings.forEach { (tagId, deviceId, deviceName) ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(deviceName, fontWeight = FontWeight.Bold)
-                            Text("Tag: $tagId | ID: $deviceId", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        IconButton(onClick = { deleteTagMapping(tagId) }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                    HorizontalDivider()
-                }
+                HorizontalDivider()
             }
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun BridgeSettingsScreen() {
-        Scaffold(
-            topBar = {
-                TopAppBar(title = { Text("Bridge Settings") })
-            }
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("Hue Bridge Configuration", fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = bridgeIp,
+                onValueChange = { bridgeIp = it; saveGlobalSettings() },
+                label = { Text("Bridge IP Address") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = apiKey,
+                onValueChange = { apiKey = it; saveGlobalSettings() },
+                label = { Text("API Key / Username") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Text("Discovered Devices", fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+            Button(
+                onClick = { fetchAvailableDevices() },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
             ) {
-                Text("Hue Bridge Configuration", fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = bridgeIp,
-                    onValueChange = { bridgeIp = it; saveGlobalSettings() },
-                    label = { Text("Bridge IP Address") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = apiKey,
-                    onValueChange = { apiKey = it; saveGlobalSettings() },
-                    label = { Text("API Key / Username") },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Text("Fetch Devices from Bridge")
+            }
 
-                Spacer(modifier = Modifier.height(32.dp))
-
-                Text("Discovered Devices", fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
-                Button(
-                    onClick = { fetchAvailableDevices() },
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+            if (availableDevices.isEmpty()) {
+                Text("No devices fetched yet.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            }
+            
+            availableDevices.forEach { (id, name) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Fetch Devices from Bridge")
-                }
-
-                if (availableDevices.isEmpty()) {
-                    Text("No devices fetched yet.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                }
-                
-                availableDevices.forEach { (id, name) ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(name, fontWeight = FontWeight.Bold)
-                            Text("ID: $id", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(name, fontWeight = FontWeight.Bold)
+                        Text("ID: $id", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    HorizontalDivider()
                 }
+                HorizontalDivider()
             }
         }
     }
