@@ -1,0 +1,49 @@
+# HueNFC
+
+HueNFC is a lightweight Android application designed to bridge the gap between physical NFC tags and your Philips Hue smart home system. With this app, you can trigger specific lights or devices simply by tapping your phone against a configured NFC tag.
+
+## Features
+
+- **Bridge Configuration**: Easily set up your Philips Hue Bridge IP and API Key.
+- **Device Discovery**: Fetch a complete list of available devices directly from your Hue Bridge.
+- **NFC Tag Formatting**: Prepare NDEF-compatible tags with a custom MIME type and Android Application Record (AAR), ensuring the app opens automatically when the tag is scanned.
+- **Tag Mapping**: Assign specific Hue lights to your physical NFC tags.
+- **Instant Triggering**: Once mapped, scanning a tag instantly toggles the associated light.
+- **Persistent Storage**: All your mappings and bridge settings are saved locally on your device.
+
+## Prerequisites
+
+- A **Philips Hue Bridge** and at least one Hue-compatible light.
+- An **NFC-enabled Android device** running Android 8.0 (Oreo) or higher.
+- **NDEF-compatible NFC tags** (e.g., NTAG213, NTAG215, or NTAG216).
+
+## Getting Started
+
+### 1. Configure the Bridge
+- Open the app and navigate to **Bridge Settings**.
+- Enter your **Hue Bridge IP Address** and **API Key (Username)**.
+- Tap **Fetch Devices from Bridge** to verify the connection and see your available lights.
+
+### 2. Format a Tag
+- Go back to the main screen and tap **Format Tag**.
+- Hold your NFC tag against the back of your device. This will write a custom MIME record (`application/com.ericmewes.huenfc`) and an AAR to the tag.
+
+### 3. Create a Mapping
+- After formatting (or after scanning an already formatted tag), the **Current Tag** section will display the Tag ID.
+- Select a device from the dropdown/list to map it to that tag.
+- The mapping will appear under **Saved Mappings**.
+
+### 4. Trigger Your Lights
+- With the app closed or in the background, scan your mapped NFC tag.
+- The app will automatically launch (if not already open) and toggle the assigned light.
+
+## Tech Stack
+
+- **UI**: [Jetpack Compose](https://developer.android.com/jetpack/compose) with Material 3.
+- **Networking**: [OkHttp](https://square.github.io/okhttp/) for communication with the Hue REST API.
+- **Hardware**: Android NFC Adapter (NDEF messaging).
+- **Architecture**: Kotlin Coroutines and Lifecycle-aware components.
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
