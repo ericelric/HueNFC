@@ -14,6 +14,8 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -89,7 +91,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     }
 
     private var nfcAdapter: NfcAdapter? = null
-    private var tagIdLabel by mutableStateOf("HueNFC")
+    private var tagIdLabel by mutableStateOf("")
     private var currentTagId by mutableStateOf("")
     private var isWriteMode by mutableStateOf(false)
     private var isTagFormatted by mutableStateOf(false)
@@ -193,7 +195,15 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
 
     @Composable
     fun AppNavigation(navController: NavHostController, padding: PaddingValues) {
-        NavHost(navController = navController, startDestination = "home", modifier = Modifier.padding(padding)) {
+        NavHost(
+            navController = navController,
+            startDestination = "home",
+            modifier = Modifier.padding(padding),
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None }
+        ) {
             composable("home") {
                 HomeScreen()
             }
@@ -216,18 +226,25 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = tagIdLabel,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    fontSize = 24.sp
+            if (currentTagId.isBlank()) {
+                Text(
+                    text = "Scan an NFC tag to trigger or configure",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
+            } else {
+                Text(
+                    text = tagIdLabel,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        fontSize = 24.sp
+                    )
+                )
+                
+                Spacer(modifier = Modifier.height(24.dp))
 
-            if (currentTagId.isNotBlank()) {
                 if (lastActionResult.isNotBlank()) {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
@@ -259,8 +276,6 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                         Text("No device assigned. Go to Tags tab to map it.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-            } else {
-                Text("Scan an NFC tag to trigger or configure", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
     }
