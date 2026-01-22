@@ -16,6 +16,7 @@ HueNFC is a lightweight Android application designed to bridge the gap between p
 - A **Philips Hue Bridge** and at least one Hue-compatible light.
 - An **NFC-enabled Android device** running Android 8.0 (Oreo) or higher.
 - **NDEF-compatible NFC tags** (e.g., NTAG213, NTAG215, or NTAG216).
+- A **Philips Hue API Key**. For instructions on how to obtain one, refer to the [official Philips Hue Get Started guide](https://developers.meethue.com/develop/get-started-2/).
 
 ## Getting Started
 

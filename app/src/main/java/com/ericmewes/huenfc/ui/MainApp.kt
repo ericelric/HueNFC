@@ -122,7 +122,8 @@ fun AppNavigation(
                 availableDevices = viewModel.availableDevices,
                 onToggleWriteMode = { viewModel.toggleWriteMode() },
                 onSaveMapping = { id, name -> viewModel.saveMapping(id, name) },
-                onDeleteMapping = { id -> viewModel.deleteMapping(id) }
+                onDeleteMapping = { id -> viewModel.deleteMapping(id) },
+                onFetchDevices = { viewModel.fetchDevices() }
             )
         }
         composable("bridge_settings") {

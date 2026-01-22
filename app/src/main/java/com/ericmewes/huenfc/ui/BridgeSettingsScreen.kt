@@ -20,6 +20,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -44,6 +46,7 @@ fun BridgeSettingsScreen(
     onFetchDevices: () -> Unit
 ) {
     var apiKeyVisible by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
 
     Column(
         modifier = Modifier
@@ -78,8 +81,15 @@ fun BridgeSettingsScreen(
                 }
             }
         )
+        
+        TextButton(
+            onClick = { uriHandler.openUri("https://developers.meethue.com/develop/get-started-2/") },
+            modifier = Modifier.align(Alignment.Start)
+        ) {
+            Text("How to get an API Key?", fontSize = 12.sp)
+        }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Text("Discovered Devices", fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
         Button(

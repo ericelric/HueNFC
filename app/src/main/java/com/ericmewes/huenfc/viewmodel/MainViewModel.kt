@@ -125,7 +125,11 @@ class MainViewModel(
 
     private fun triggerHueAction(deviceId: String) {
         viewModelScope.launch {
-            val result = hueRepository.toggleDevice(bridgeIp, apiKey, deviceId)
+            val result = if (deviceId == "GROUP_0") {
+                hueRepository.shutDownAll(bridgeIp, apiKey)
+            } else {
+                hueRepository.toggleDevice(bridgeIp, apiKey, deviceId)
+            }
             if (result != null) {
                 lastActionResult = result
             }

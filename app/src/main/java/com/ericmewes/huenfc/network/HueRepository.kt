@@ -75,6 +75,25 @@ class HueRepository {
         null
     }
 
+    suspend fun shutDownAll(ip: String, apiKey: String): String? = withContext(Dispatchers.IO) {
+        if (ip.isBlank() || apiKey.isBlank()) return@withContext null
+
+        val putUrl = "https://$ip/api/$apiKey/groups/0/action"
+        try {
+            val putBody = "{\"on\":false}".toRequestBody("application/json".toMediaType())
+            val putRequest = Request.Builder().url(putUrl).put(putBody).build()
+            
+            client.newCall(putRequest).execute().use { response ->
+                if (response.isSuccessful) {
+                    return@withContext "All devices shut down"
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("HueRepository", "Shut down all failed", e)
+        }
+        null
+    }
+
     private fun getUnsafeOkHttpClient(): OkHttpClient {
         val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
             override fun checkClientTrusted(p0: Array<out X509Certificate>?, p1: String?) {}

@@ -42,14 +42,14 @@ fun TagSettingsScreen(
     availableDevices: List<HueDevice>,
     onToggleWriteMode: () -> Unit,
     onSaveMapping: (String, String) -> Unit,
-    onDeleteMapping: (String) -> Unit
+    onDeleteMapping: (String) -> Unit,
+    onFetchDevices: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .verticalScroll(rememberScrollState())
     ) {
         // Formatting
         Card(
@@ -79,21 +79,39 @@ fun TagSettingsScreen(
 
         // Current mapping UI
         if (currentTagId.isNotBlank()) {
-            Text("Selected Tag: $currentTagId", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Assign Device or Action", fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text("Selected Tag: $currentTagId", fontSize = 16.sp)
             if (isTagFormatted) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Assign Device", fontWeight = FontWeight.Bold)
                 OutlinedTextField(
                     value = currentDeviceId,
                     onValueChange = { onSaveMapping(it, "Manual ID: $it") },
-                    label = { Text("Device ID") },
+                    label = { Text("Device ID or Group") },
                     modifier = Modifier.fillMaxWidth()
                 )
                 
-                if (availableDevices.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text("Quick Select:", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    availableDevices.take(3).forEach { device ->
+                Spacer(modifier = Modifier.height(16.dp))
+                Text("Quick Select:", fontSize = 16.sp)
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Special "Power off all" action
+                    TextButton(
+                        onClick = { onSaveMapping("GROUP_0", "Power off all devices") }
+                    ) {
+                        Text("Power off all devices (ID: GROUP_0)")
+                    }
+
+                    if (availableDevices.isEmpty()) {
+                        TextButton(onClick = onFetchDevices) {
+                            Text("No devices found. Fetch from Bridge?", fontSize = 14.sp)
+                        }
+                    }
+
+                    availableDevices.take(10).forEach { device ->
                         TextButton(onClick = { onSaveMapping(device.id, device.name) }) {
                             Text("${device.name} (ID: ${device.id})")
                         }
