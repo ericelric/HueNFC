@@ -10,6 +10,7 @@ class PrefsRepository(context: Context) {
         private const val PREFS_NAME = "HuePrefs"
         private const val KEY_IP = "bridge_ip"
         private const val KEY_API = "api_key"
+        private const val KEY_AUTO_CLOSE = "auto_close_enabled"
         private const val MAPPING_PREFIX = "mapping_"
         private const val NAME_PREFIX = "name_"
     }
@@ -19,6 +20,9 @@ class PrefsRepository(context: Context) {
 
     fun getApiKey(): String = prefs.getString(KEY_API, "") ?: ""
     fun saveApiKey(key: String) = prefs.edit().putString(KEY_API, key).apply()
+    
+    fun isAutoCloseEnabled(): Boolean = prefs.getBoolean(KEY_AUTO_CLOSE, false)
+    fun setAutoCloseEnabled(enabled: Boolean) = prefs.edit().putBoolean(KEY_AUTO_CLOSE, enabled).apply()
 
     fun loadMappings(): List<TagMapping> {
         val allPrefs = prefs.all

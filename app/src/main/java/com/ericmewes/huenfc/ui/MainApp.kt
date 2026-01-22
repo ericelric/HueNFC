@@ -130,9 +130,11 @@ fun AppNavigation(
             BridgeSettingsScreen(
                 bridgeIp = viewModel.bridgeIp,
                 apiKey = viewModel.apiKey,
+                autoCloseEnabled = viewModel.autoCloseEnabled,
                 availableDevices = viewModel.availableDevices,
                 onIpChange = { viewModel.updateBridgeIp(it) },
                 onApiKeyChange = { viewModel.updateApiKey(it) },
+                onAutoCloseChange = { viewModel.toggleAutoClose(it) },
                 onFetchDevices = { viewModel.fetchDevices() }
             )
         }

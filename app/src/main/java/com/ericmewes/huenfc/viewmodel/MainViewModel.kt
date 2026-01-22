@@ -11,6 +11,7 @@ import com.ericmewes.huenfc.data.PrefsRepository
 import com.ericmewes.huenfc.data.TagMapping
 import com.ericmewes.huenfc.network.HueRepository
 import com.ericmewes.huenfc.nfc.NfcManager
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainViewModel(
@@ -28,6 +29,10 @@ class MainViewModel(
     var isTagFormatted by mutableStateOf(false)
         private set
     var lastActionResult by mutableStateOf("")
+        private set
+    var autoCloseRequested by mutableStateOf(false)
+        private set
+    var autoCloseEnabled by mutableStateOf(prefs.isAutoCloseEnabled())
         private set
 
     var bridgeIp by mutableStateOf(prefs.getBridgeIp())
@@ -55,6 +60,11 @@ class MainViewModel(
         prefs.saveApiKey(key)
     }
 
+    fun toggleAutoClose(enabled: Boolean) {
+        autoCloseEnabled = enabled
+        prefs.setAutoCloseEnabled(enabled)
+    }
+
     fun toggleWriteMode() {
         isWriteMode = !isWriteMode
     }
@@ -74,7 +84,18 @@ class MainViewModel(
 
         if (formatted && currentDeviceId.isNotBlank()) {
             triggerHueAction(currentDeviceId)
+            if (autoCloseEnabled) {
+                requestAutoClose()
+            }
         }
+    }
+    
+    private fun requestAutoClose() {
+        autoCloseRequested = true
+    }
+    
+    fun cancelAutoClose() {
+        autoCloseRequested = false
     }
 
     fun formatTag(tag: Tag, packageName: String) {
