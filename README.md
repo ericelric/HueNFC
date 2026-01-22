@@ -1,3 +1,8 @@
+
+<div align="center" dir="auto">
+   <a href="https://github.com/ericelric/HueNFC/" rel="nofollow"><img width="150" alt="logo" src="https://github.com/user-attachments/assets/cf5d6579-2977-4c05-9728-7a9061bcb38e"></a><br>
+</div>
+
 # HueNFC
 
 HueNFC is a lightweight Android application designed to bridge the gap between physical NFC tags and your Philips Hue smart home system. With this app, you can trigger specific lights or devices simply by tapping your phone against a configured NFC tag.
