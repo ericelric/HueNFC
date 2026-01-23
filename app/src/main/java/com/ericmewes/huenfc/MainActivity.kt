@@ -10,8 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
-import androidx.lifecycle.lifecycleScope
 import com.ericmewes.huenfc.data.PrefsRepository
 import com.ericmewes.huenfc.network.HueRepository
 import com.ericmewes.huenfc.nfc.NfcManager
@@ -20,8 +18,6 @@ import com.ericmewes.huenfc.ui.theme.HueNFCTheme
 import com.ericmewes.huenfc.viewmodel.MainViewModel
 import com.ericmewes.huenfc.viewmodel.MainViewModelFactory
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
 

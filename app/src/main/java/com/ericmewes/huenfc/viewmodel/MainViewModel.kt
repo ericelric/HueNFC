@@ -11,7 +11,6 @@ import com.ericmewes.huenfc.data.PrefsRepository
 import com.ericmewes.huenfc.data.TagMapping
 import com.ericmewes.huenfc.network.HueRepository
 import com.ericmewes.huenfc.nfc.NfcManager
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainViewModel(
