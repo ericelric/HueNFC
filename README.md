@@ -110,13 +110,6 @@ This allows offline, low-latency control without cloud dependencies.
 Tag mappings and bridge configuration are stored locally using Android persistent storage.  
 No cloud services or external servers are required.
 
-### Architecture Overview
-
-- **UI Layer**: Jetpack Compose + Material 3
-- **Domain Layer**: Tag-to-device mapping logic
-- **Data Layer**: Local storage + Hue REST API client
-- **Async**: Kotlin Coroutines for network and I/O operations
-
 <br/>
 
 ## Security Notes
